@@ -10,4 +10,6 @@ DATA/users.txt
 .streamlit/secrets.toml
 practice/
 DATA/project.db
+*.db
+.streamlit/secrets.toml
 ```

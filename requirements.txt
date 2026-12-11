@@ -1,4 +1,6 @@
 streamlit
 pandas
-bcrypt
 requests
+bcrypt
+openai
+pytest

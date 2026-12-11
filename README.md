@@ -1,6 +1,8 @@
 # Earthquake Monitor
 
-A web app for exploring recent earthquakes around the world. Registered users can search, chart and manage the data, and ask an AI assistant questions about it.
+A web app for exploring recent earthquakes around the world. Registered users can search, chart and manage the data, see alerts for strong earthquakes and tsunami warnings, and ask an AI assistant questions about it.
+
+**Live app:** https://cst1510cw2-earthquake-monitor.streamlit.app
 
 **Data:** [USGS Earthquake Catalog API](https://earthquake.usgs.gov/fdsnws/event/1/query): the 500 most recent earthquakes of magnitude 2.5 or more, downloaded as GeoJSON by `fetch_data.py`.
 

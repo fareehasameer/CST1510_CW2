@@ -7,7 +7,7 @@ Question: which region has the highest average magnitude?
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import get_all_records
+from app_model.records import AlertChecker, get_all_records
 from app_model.session import require_login
 
 st.set_page_config(page_title="Dashboard", layout="wide")
@@ -21,6 +21,20 @@ conn.close()
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
+
+#---- alerts, my IT feature ----
+#this goes before the filters so a filter can never hide an alert
+alert_at = st.sidebar.slider("Alert at magnitude", 4.0, 8.0, 6.0, step=0.5)
+checker = AlertChecker(df, alert_at)
+tsunami = checker.tsunami_warnings()
+strong = checker.strong_quakes()
+
+if not tsunami.empty:
+    st.error(f"Tsunami warning: {len(tsunami)} earthquake(s) have the tsunami flag.")
+if not strong.empty:
+    st.warning(f"{len(strong)} earthquake(s) of magnitude {alert_at} or more.")
+if tsunami.empty and strong.empty:
+    st.success("No alerts.")
 
 # choose what to look at
 text_columns = list(df.select_dtypes(exclude="number").columns)

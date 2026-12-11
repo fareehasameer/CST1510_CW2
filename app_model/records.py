@@ -74,3 +74,20 @@ def delete_record(conn, row_id):
     cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
     return cur.rowcount
+
+#---- my own class ----
+
+class AlertChecker:
+    #finds the earthquakes that need attention
+    def __init__(self, df, alert_at=6.0):
+        #the table and the magnitude that counts as strong, saved once
+        self.df = df
+        self.alert_at = alert_at
+
+    def tsunami_warnings(self):
+        #rows where usgs set the tsunami flag to 1
+        return self.df[self.df["tsunami"] == 1]
+
+    def strong_quakes(self):
+        #rows at or above the alert magnitude,
+        return self.df[self.df["magnitude"] >= self.alert_at]

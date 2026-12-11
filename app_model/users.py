@@ -6,6 +6,7 @@ register_user and login_user keep the same shape: they return (True or False, me
 """
 
 import sqlite3
+import time
 
 import bcrypt
 
@@ -101,3 +102,49 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+
+#---- my own class ----
+
+class LoginGuard:
+    #stops someone guessing a password over and over
+    #after 5 wrong tries the account gets locked for 5 minutes
+
+    def __init__(self, conn, max_tries=5, lock_minutes=5):
+        #saving these once so every method can use them
+        self.conn = conn
+        self.max_tries = max_tries
+        self.lock_minutes = lock_minutes
+
+    def count_fails(self, username):
+        #only count wrong tries from the last 5 minutes
+        #older ones dont count anymore so the account unlocks by itself
+        since = time.time() - self.lock_minutes * 60
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT COUNT(*) FROM login_attempts WHERE username = ? AND success = 0 AND tried_at > ?",
+            (username.lower(), since),
+        )
+        return cur.fetchone()[0]
+
+    def is_locked(self, username):
+        return self.count_fails(username) >= self.max_tries
+
+    def save_attempt(self, username, success):
+        #lowercase so ANNA and anna count as the same person
+        #otherwise someone could just change the capitals to get more tries
+        cur = self.conn.cursor()
+        cur.execute(
+            "INSERT INTO login_attempts (username, success, tried_at) VALUES (?, ?, ?)",
+            (username.lower(), int(success), time.time()),
+        )
+        self.conn.commit()
+
+    def login(self, username, password):
+        username = username.strip()
+        #check the lock first, if its locked we dont even look at the password
+        if self.is_locked(username):
+            return False, f"Too many wrong tries. Wait {self.lock_minutes} minutes and try again."
+        ok, message = login_user(self.conn, username, password)
+        self.save_attempt(username, ok)
+        return ok, message

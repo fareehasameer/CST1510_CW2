@@ -34,4 +34,29 @@ with add_tab:
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn,
+            add_record(conn, values)
+            st.success("Row added.")
+
+with edit_tab:
+    row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
+    column = st.selectbox("Column to change", columns, key="edit_col")
+    if is_number[column]:
+        new_value = st.number_input("New value", value=0.0, key="edit_number")
+    else:
+        new_value = st.text_input("New value", key="edit_text")
+    if st.button("Save change"):
+        if update_record(conn, int(row_id), column, new_value):
+            st.success("Updated.")
+        else:
+            st.error("No row has that id.")
+
+with delete_tab:
+    delete_id = st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id")
+    sure = st.checkbox("Yes, delete it for good")
+    if st.button("Delete row", disabled=not sure):
+        if delete_record(conn, int(delete_id)):
+            st.success("Deleted.")
+        else:
+            st.error("No row has that id.")
+
+conn.close()

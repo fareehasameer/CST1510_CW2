@@ -8,15 +8,16 @@ import pandas as pd
 
 from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
-from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
-from app_model.schema import create_user_table
-from app_model.users import get_user, login_user, register_user
+from app_model.records import AlertChecker, add_record, count_records, delete_record, get_all_records, search_records, update_record
+from app_model.schema import create_attempts_table, create_user_table
+from app_model.users import LoginGuard, get_user, login_user, register_user
 
 
 def make_db(tmp_path):
     """A fresh, empty database in a temporary folder for each test."""
     conn = connect_database(tmp_path / "test.db")
     create_user_table(conn)
+    create_attempts_table(conn)     #so LoginGuard has its table in the test database too
     return conn
 
 
@@ -115,9 +116,47 @@ def test_ask_ai_sends_the_question_and_returns_the_answer():
 def test_ask_ai_without_a_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
 
-# ---- my own test ------------------------------------------------------------------
+
+#---- my own tests ----
 
 def test_update_missing_row_changes_nothing(tmp_path):
-    """Edge case: row 99 does not exist, so update_record must return 0."""
+    #edge case, row 99 doesnt exist so update_record should give back 0
     conn = make_records(tmp_path)
     assert update_record(conn, 99, "score", 5.0) == 0
+
+
+def test_five_wrong_tries_locks_the_account(tmp_path):
+    #after 5 wrong passwords even the right one should be refused
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "longenough1")
+    guard = LoginGuard(conn)
+    for i in range(5):
+        guard.login("anna", "wrongpassword")
+    ok, message = guard.login("anna", "longenough1")
+    assert ok is False
+    assert "Too many" in message
+
+
+def test_four_wrong_tries_is_still_ok(tmp_path):
+    #edge case, 4 is one less than the limit so it should still let you in
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "longenough1")
+    guard = LoginGuard(conn)
+    for i in range(4):
+        guard.login("anna", "wrongpassword")
+    ok, message = guard.login("anna", "longenough1")
+    assert ok is True
+
+
+def test_alert_checker_finds_tsunami_and_strong():
+    #one row has the tsunami flag and one is above 6, so each list should have 1 row
+    df = pd.DataFrame({"magnitude": [3.0, 6.5], "tsunami": [1, 0]})
+    checker = AlertChecker(df, alert_at=6.0)
+    assert len(checker.tsunami_warnings()) == 1
+    assert len(checker.strong_quakes()) == 1
+
+
+def test_alert_checker_counts_exactly_the_limit():
+    #edge case, exactly 6.0 should count as strong because i used >=
+    df = pd.DataFrame({"magnitude": [6.0], "tsunami": [0]})
+    assert len(AlertChecker(df, alert_at=6.0).strong_quakes()) == 1

@@ -6,8 +6,7 @@ st.title("Challenge 2")
 df = pd.DataFrame({
     "place": ["Tokyo", "Lima", "Athens", "Jakarta", "Osaka"],
     "region": ["Asia", "South America", "Europe", "Asia", "Asia"],
-    "mag": [5.8, 4.2, 3.1, 6.4, 2.7],
-})
+    "mag": [5.8, 4.2, 3.1, 6.4, 2.7],})
 
 options = ["all"] + sorted(df["region"].unique())
 chosen = st.selectbox("Region", options)

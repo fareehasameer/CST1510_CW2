@@ -10,11 +10,10 @@ if "logged_in" not in st.session_state:
 if "username" not in st.session_state:
     st.session_state.username = ""
 
-
 def register(username, password):
     """add a new user. Returns (True or False, a message)."""
     username = username.strip()
-    if username == "":
+    if username=="":
         return False, "Username cannot be empty."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
@@ -23,14 +22,12 @@ def register(username, password):
     st.session_state.users[username] = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
     return True, "Registered. You can log in now."
 
-
 def login(username, password):
     """check a username and password. Returns (True or False, a message)."""
     hashed = st.session_state.users.get(username.strip())
     if hashed is not None and bcrypt.checkpw(password.encode(), hashed):
         return True, "Welcome back!"
     return False, "Wrong username or password."
-
 
 #logged in: show the protected message and stop before the fomrs
 if st.session_state.logged_in:
@@ -62,7 +59,7 @@ with st.form("login_form"):
     submitted = st.form_submit_button("Log in")
 
 if submitted:
-    ok, message = login(username, password)
+    ok, message =login(username, password)
     if ok:
         st.session_state.logged_in = True
         st.session_state.username = username.strip()

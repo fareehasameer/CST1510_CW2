@@ -1,7 +1,7 @@
 import streamlit as st
 st.title("My First App")
 st.write("shows real earthquake data soon.")
-st.write("built with Streamlit")
+st.write("built with Streamlit--")
 
 st.write("One")
 st.write("Two")

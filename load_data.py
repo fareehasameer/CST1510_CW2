@@ -15,16 +15,17 @@ DATA_FOLDER = Path(__file__).parent / "DATA"
 
 
 if __name__ == "__main__":
-    conn = connect_database()
-    create_user_table(conn)
+    conn = connect_database() #opening the database
+    create_user_table(conn) #make the users table if missing
 
     csv_file = DATA_FOLDER / "raw.csv"
     if csv_file.exists():
-        load_csv(conn, csv_file)
+        load_csv(conn, csv_file)  #copy the csv into the records table
         print(f"Loaded {count_records(conn)} rows into the records table.")
     else:
         print("DATA/raw.csv not found - run fetch_data.py first.")
 
+#moving old users from users.txt into the database
     moved = migrate_users_file(conn, DATA_FOLDER / "users.txt")
     print(f"Moved {moved} user(s) from users.txt into the users table.")
-    conn.close()
+    conn.close() #closing the database

@@ -36,14 +36,14 @@ if not strong.empty:
 if tsunami.empty and strong.empty:
     st.success("No alerts.")
 
-# choose what to look at
+#choose what to look at
 text_columns = list(df.select_dtypes(exclude="number").columns)
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
 category = st.sidebar.selectbox("Group by (text column)", text_columns, index=text_columns.index("region"))
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
 
-# filter
+#filter
 df = df.dropna(subset=[category, value])
 choices = sorted(df[category].unique())
 chosen = st.sidebar.multiselect(f"Show these {category} values (empty = all)", choices)
@@ -54,13 +54,13 @@ if df.empty:
     st.warning("No rows match these filters.")
     st.stop()
 
-# headline numbers
+#headline numbers
 c1, c2, c3 = st.columns(3)
 c1.metric("Rows", len(df))
 c2.metric(f"Average {value}", round(df[value].mean(), 2))
 c3.metric(f"Highest {value}", df[value].max())
 
-# charts
+#charts
 averages = df.groupby(category)[value].mean().sort_values(ascending=False)
 
 left, right = st.columns(2)

@@ -16,7 +16,7 @@ conn = connect_database()
 
 try:
     df = get_all_records(conn)
-except Exception:          # the records table does not exist yet
+except Exception:          #the records table does not exist yet
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
@@ -24,14 +24,14 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-# search
+#search
 left, right = st.columns([1, 2])
 search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
-# sort
+#sort
 sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
 df = df.sort_values(sort_column, ascending=not largest_first)

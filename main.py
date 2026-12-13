@@ -14,32 +14,35 @@ from app_model.session import init_session, log_in, log_out
 from app_model.schema import create_attempts_table, create_user_table
 from app_model.users import LoginGuard, get_user, register_user
 
+#the cleaned earthquake data made by fetch_data.py
 RAW_CSV = Path(__file__).parent / "DATA" / "raw.csv"
 
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
 init_session()
 
-conn = connect_database()
+conn=connect_database()
 create_user_table(conn)
-create_attempts_table(conn)
+create_attempts_table(conn) #make the table that LoginGuard uses to count wrong tries
 
 #the online version has no app.db because its not on github
-#so if the earthquake table is missing, fill it from raw.csv
+#so if the earthquake table is missing, it will be filled from raw.csv
 try:
-    count_records(conn)
+    count_records(conn)    #this will fail if the records table does not exist
 except Exception:
     load_csv(conn, RAW_CSV)
 
 st.title("CST1510 Data App")
 
+#script reruns on every click, so this checks session_state each time
 if st.session_state["logged_in"]:
+    #once you are logged in, a welcome message and a log out button are displayed
     st.success(f"You are logged in as {st.session_state['username']}.")
     st.write("Use the menu on the left: **Data**, **Dashboard**, **Manage** and **Ask AI**.")
     if st.button("Log out"):
-        log_out()
-        st.rerun()
+        log_out() #clears the login from session_state
+        st.rerun() #reruns the page so the login forms are shown again
 else:
-    login_tab, register_tab = st.tabs(["Log in", "Register"])
+    login_tab, register_tab = st.tabs(["Log in", "Register"]) #when not logged in, option to log in/register are displayed
 
     with login_tab:
         with st.form("login_form"):
@@ -47,27 +50,29 @@ else:
             password = st.text_input("Password", type="password")
             submitted = st.form_submit_button("Log in")
         if submitted:
-            #login goes through my LoginGuard class now so it can lock the account
-            guard = LoginGuard(conn)
-            ok, message = guard.login(username, password)
+            #login goes through the LoginGuard class now so it can lock the account
+            guard = LoginGuard(conn) #makes a guard object that uses this database
+            ok, message = guard.login(username, password) #checks the lock, password and then saves the attempt
             if ok:
-                user = get_user(conn, username.strip())
-                log_in(user[1], user[3])          # the username and role stored in the database
+                user = get_user(conn, username.strip()) #get the user's row from user table
+                log_in(user[1], user[3])#the username and role stored in the database
                 st.rerun()
             else:
-                st.error(message)
+                st.error(message) #if password is wrong or too many tries
 
     with register_tab:
         with st.form("register_form"):
             new_name = st.text_input("Choose a username")
             new_password = st.text_input("Choose a password (8+ characters)", type="password")
-            confirm = st.text_input("Confirm password", type="password")
+            confirm = st.text_input("Confirm password", type="password") #hides the typing
             registered = st.form_submit_button("Register")
         if registered:
+            #check if the two passwords match
             if new_password != confirm:
                 st.error("The two passwords do not match.")
             else:
-                ok, message = register_user(conn, new_name, new_password)
+                 #register_user checks the rules, hashes the password and then saves user
+                ok, message=register_user(conn, new_name, new_password)
                 if ok:
                     st.success(message)
                 else:

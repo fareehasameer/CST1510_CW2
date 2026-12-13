@@ -10,12 +10,12 @@ A web app for exploring recent earthquakes around the world. Registered users ca
 
 ```
 python -m pip install -r requirements.txt
-python fetch_data.py        # get the data from the API
-python load_data.py         # put it in the database
-streamlit run main.py       # start the app
+python fetch_data.py        #get the data from the API
+python load_data.py         #put it in the database
+streamlit run main.py       #start the app
 ```
 
-To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put your key in it (never upload that file).
+To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put your key in it (do not upload that file).
 
 ## Tests
 
@@ -23,7 +23,7 @@ To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/se
 python -m pytest tests
 ```
 
-## What is in it
+## Whats in it?
 
 | File | Job |
 |---|---|

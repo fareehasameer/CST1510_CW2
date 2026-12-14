@@ -1,6 +1,5 @@
 import streamlit as st
-st.title("My First App")
-st.write("shows real earthquake data soon.")
+st.title("my first app")
 st.write("built with Streamlit--")
 
 st.write("One")
@@ -11,9 +10,9 @@ value = st.slider("Pick a number", 0, 100, 50)
 st.write("The slider is at:", value)
 
 if "count" not in st.session_state:
-    st.session_state.count = 0
+    st.session_state.count=0
 if "down" not in st.session_state:
-    st.session_state.down = 10
+    st.session_state.down=10
 
 if st.button("Add one"):
     st.session_state.count += 1

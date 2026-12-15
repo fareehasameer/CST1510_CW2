@@ -1,7 +1,6 @@
 """
 pages/2_Dashboard.py - Week 11: numbers and charts about the data.
 
-Question: which region has the highest average magnitude?
 """
 
 import streamlit as st
@@ -22,65 +21,75 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-#---- alerts, my IT feature ----
-#this goes before the filters so a filter can never hide an alert
-alert_at = st.sidebar.slider("Alert at magnitude", 4.0, 8.0, 6.0, step=0.5)
-checker = AlertChecker(df, alert_at)
-tsunami = checker.tsunami_warnings()
-strong = checker.strong_quakes()
+#the severity labels from worst to least bad
+SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "NONE"]
 
-if not tsunami.empty:
-    st.error(f"Tsunami warning: {len(tsunami)} earthquake(s) have the tsunami flag.")
-if not strong.empty:
-    st.warning(f"{len(strong)} earthquake(s) of magnitude {alert_at} or more.")
-if tsunami.empty and strong.empty:
+#---- alerts, my feature ----
+#this goes before the filters so a filter can never hide an alert
+#the user chooses which score counts as an alert. 
+#7.0 is where CVSS "HIGH" starts, 9.0 is where "CRITICAL" starts
+alert_at = st.sidebar.slider("Alert at CVSS score", 7.0, 10.0, 9.0, step=0.5)
+checker = AlertChecker(df, alert_at)     #make one AlertChecker object with the table and the chosen level
+exploited = checker.known_exploited()    #CVEs attackers are already using (CISA list)
+critical = checker.critical_vulns()      #CVEs with a score at or above the alert level
+
+#st.error is red, st.warning is yellow and st.success is green
+if not exploited.empty:
+    st.error(f"Known exploited: {len(exploited)} vulnerability(s) are being used by attackers (CISA list).")
+if not critical.empty:
+    st.warning(f"{len(critical)} vulnerability(s) with a CVSS score of {alert_at} or more.")
+if exploited.empty and critical.empty:
     st.success("No alerts.")
 
-#choose what to look at
-text_columns = list(df.select_dtypes(exclude="number").columns)
-number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
-
-category = st.sidebar.selectbox("Group by (text column)", text_columns, index=text_columns.index("region"))
-value = st.sidebar.selectbox("Measure (number column)", number_columns)
-
-#filter
-df = df.dropna(subset=[category, value])
-choices = sorted(df[category].unique())
-chosen = st.sidebar.multiselect(f"Show these {category} values (empty = all)", choices)
+#---- filter ----
+chosen = st.sidebar.multiselect("Show these severities (empty = all)", SEVERITY_ORDER)
 if chosen:
-    df = df[df[category].isin(chosen)]
+    df = df[df["severity"].isin(chosen)]
 
 if df.empty:
-    st.warning("No rows match these filters.")
+    st.warning("No rows match this filter.")
     st.stop()
 
-#headline numbers
-c1, c2, c3 = st.columns(3)
-c1.metric("Rows", len(df))
-c2.metric(f"Average {value}", round(df[value].mean(), 2))
-c3.metric(f"Highest {value}", df[value].max())
+#---- headline numbers ----
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Vulnerabilities", len(df))
+c2.metric("Critical", len(df[df["severity"] == "CRITICAL"]))
+c3.metric("Known exploited", int(df["known_exploited"].sum()))
+c4.metric("Average CVSS score", round(df["base_score"].mean(), 2))
 
-#charts
-averages = df.groupby(category)[value].mean().sort_values(ascending=False)
-
+#---- chart 1 and 2: how serious are they, and how do attackers get in ----
 left, right = st.columns(2)
-left.subheader(f"Rows per {category} (top 10)")
-left.bar_chart(df[category].value_counts().head(10))
-right.subheader(f"Average {value} per {category} (top 10)")
-right.bar_chart(averages.head(10))
 
-st.subheader(f"Every row: {value}")
-st.line_chart(df[value].reset_index(drop=True))
+left.subheader("How serious are they?")
+left.caption("Number of vulnerabilities per severity, worst on the left.")
+counts = df["severity"].value_counts()
 
-#exercise: which region has the highest average magnitude?
-#groups with only a few rows are ignored, because one big earthquake is not a fair average
-st.subheader(f"Which {category} has the highest average {value}?")
-minimum = st.number_input(f"Minimum rows per {category}", min_value=1, value=5, step=1)
+#keep only the severities that are in the data, in the order worst to least bad
+in_order = [s for s in SEVERITY_ORDER if s in counts.index]
 
-counts = df[category].value_counts()
-big_enough = averages[counts[averages.index] >= minimum]
+#sort=False stops Streamlit sorting the bars alphabetically, so they stay in our order
+left.bar_chart(counts[in_order], sort=False, x_label="Severity", y_label="Vulnerabilities")
 
-if big_enough.empty:
-    st.warning(f"No {category} has {minimum} or more rows.")
-else:
-    st.success(f"{big_enough.index[0]}, with an average of {big_enough.iloc[0]:.2f}")
+right.subheader("How do attackers get in?")
+right.caption("NETWORK = over the internet, ADJACENT_NETWORK = from the same local network, "
+              "LOCAL = needs access to the computer, PHYSICAL = needs to touch the device.")
+right.bar_chart(df["attack_vector"].value_counts(), sort=False, x_label="Attack vector", y_label="Vulnerabilities")
+
+#---- chart 3: the most common types of mistake ----
+#"Unknown" is left out because it is not a real type
+known_cwe = df[df["cwe"] != "Unknown"]
+
+st.subheader("Most common types of mistake (top 10 CWEs)")
+st.caption("Open the guide on the Data page to see what each CWE means.")
+st.bar_chart(known_cwe["cwe"].value_counts().head(10), sort=False, x_label="CWE", y_label="Vulnerabilities")
+
+#---- table: what to fix first ----
+st.subheader("Fix these first")
+st.caption("Known exploited ones first (attackers are already using them), then the highest scores.")
+
+#sorting by two columns: known_exploited (1 before 0) and then base_score 
+fix_first = df.sort_values(["known_exploited", "base_score"], ascending=False).head(10)
+
+#show Yes and No instead of 1 and 0, after sorting
+fix_first["known_exploited"] = fix_first["known_exploited"].apply(lambda value: "Yes" if value == 1 else "No")
+st.dataframe(fix_first[["cve_id", "severity", "base_score", "cwe", "known_exploited", "description"]], hide_index=True)

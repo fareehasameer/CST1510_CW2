@@ -1,5 +1,6 @@
 """
 pages/3_Manage.py - Week 11: add, edit and delete rows.
+
 """
 
 import pandas as pd

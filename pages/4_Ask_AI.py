@@ -1,5 +1,6 @@
 """
 pages/4_Ask_AI.py - Week 12: chat with an AI about your data.
+
 """
 
 import os
@@ -22,7 +23,7 @@ def find_api_key():
         return key
     try:
         return st.secrets["AI_API_KEY"]
-    except Exception:          # no secrets file, or no such key
+    except Exception:          #no secrets file, or no such key
         return None
 
 

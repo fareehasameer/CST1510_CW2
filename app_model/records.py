@@ -1,8 +1,6 @@
 """
 records.py - Week 10: your API data, stored in the 'records' table.
 
-The table is created from raw.csv, so its columns are whatever your data has.
-Each row can be found by its row_id (SQLite's built-in rowid).
 """
 
 import pandas as pd
@@ -36,7 +34,7 @@ def count_records(conn):
 
 
 def _check_column(conn, column):
-    """A ? can protect a value but not a column NAME, so names are checked against the real list."""
+    """? can protect a value but not a column NAME, so names are checked against the real list."""
     if column not in get_columns(conn):
         raise ValueError(f"Unknown column: {column}")
 
@@ -78,16 +76,21 @@ def delete_record(conn, row_id):
 #---- my own class ----
 
 class AlertChecker:
-    #finds the earthquakes that need attention
-    def __init__(self, df, alert_at=6.0):
-        #the table and the magnitude that counts as strong, saved once
+    #finds the vulnerabilities that need attention, so the dashboard can show warnings at the top.
+    #it is a class because the table and the alert level are saved once in the object,
+    #then every method can use them without passing them in again
+    def __init__(self, df, alert_at=9.0):
+        #df is the whole table of CVEs, alert_at is the CVSS score that counts as critical.
+        #9.0 is the default because CVSS calls 9.0 to 10.0 "CRITICAL"
         self.df = df
         self.alert_at = alert_at
 
-    def tsunami_warnings(self):
-        #rows where usgs set the tsunami flag to 1
-        return self.df[self.df["tsunami"] == 1]
+    def known_exploited(self):
+        #rows that CISA says attackers are already using (known_exploited is 1).
+        #these are the most urgent
+        return self.df[self.df["known_exploited"] == 1]
 
-    def strong_quakes(self):
-        #rows at or above the alert magnitude,
-        return self.df[self.df["magnitude"] >= self.alert_at]
+    def critical_vulns(self):
+        #rows with a score at or above the alert level.
+        #>= (not >) so a score exactly equal to alert_at still counts, the tests check this edge case
+        return self.df[self.df["base_score"] >= self.alert_at]

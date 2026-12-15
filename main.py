@@ -1,7 +1,7 @@
 """
 main.py - Week 11: the home page. Register and log in here.
 
-Run it:  streamlit run main.py
+Run it:  streamlit run Main.py
 """
 
 from pathlib import Path
@@ -14,7 +14,7 @@ from app_model.session import init_session, log_in, log_out
 from app_model.schema import create_attempts_table, create_user_table
 from app_model.users import LoginGuard, get_user, register_user
 
-#the cleaned earthquake data made by fetch_data.py
+#the cleaned vulnerability data made by fetch_data.py
 RAW_CSV = Path(__file__).parent / "DATA" / "raw.csv"
 
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
@@ -25,7 +25,7 @@ create_user_table(conn)
 create_attempts_table(conn) #make the table that LoginGuard uses to count wrong tries
 
 #the online version has no app.db because its not on github
-#so if the earthquake table is missing, it will be filled from raw.csv
+#so if the records table is missing, it will be filled from raw.csv
 try:
     count_records(conn)    #this will fail if the records table does not exist
 except Exception:

@@ -3,7 +3,7 @@
 A Streamlit web app for security teams that tracks newly published software vulnerabilities (CVEs) from the US National Vulnerability Database. It highlights the ones attackers are already exploiting, shows which are the most serious and helps decide what to fix first.
 
 
-**Live app:** https://cst1510cw2-earthquake-monitor.streamlit.app
+**Live app:** https://cst1510cw2-vulnerability-monitor.streamlit.app
 
 ## Why this data set
 

@@ -7,8 +7,6 @@ A Streamlit web app for security teams that tracks newly published software vuln
 
 ## Why this data set
 
-## Why this data set
-
 I chose the NVD because it is the official, free source for vulnerability data, run by NIST, so the data is trustworthy and needs no API key. It is updated every day, so running `fetch_data.py` again always gives new vulnerabilities to look at.
 
 **Source:** [NIST NVD CVE API 2.0](https://nvd.nist.gov/developers/vulnerabilities)

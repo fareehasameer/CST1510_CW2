@@ -20,9 +20,9 @@ import requests
 URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
 
-#NVD will not send everything at once, it needs a date range, and the range can be 120 days at most.
-#so we ask for CVEs published in the last 90 days, which is safely under the limit.
-#datetime.now() is right now, timedelta(days=90) is "a gap of 90 days", so START is 90 days ago.
+#NVD will not send everything at once, it needs a date range of 120 days max
+#so we ask for CVEs published in the last 90 days
+#datetime.now() is right now, timedelta(days=90) is a gap of 90 days, so the start date is 90 days ago
 END = datetime.now()
 START = END - timedelta(days=90)
 

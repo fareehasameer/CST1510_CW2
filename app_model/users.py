@@ -108,7 +108,9 @@ def migrate_users_file(conn, path):
 
 class LoginGuard:
     #stops someone guessing a password over and over
-    #after 5 wrong tries the account gets locked for 5 minutes
+    #after 5 wrong tries the account locks, and it unlocks once those tries are more than 5 minutes old
+    #every try is saved in the database, so refreshing the page will not reset the count
+    #i made it a class so the connection and the limits are stored once and all the methods can share them
 
     def __init__(self, conn, max_tries=5, lock_minutes=5):
         #saving these once so every method can use them
@@ -117,8 +119,8 @@ class LoginGuard:
         self.lock_minutes = lock_minutes
 
     def count_fails(self, username):
-        #only count wrong tries from the last 5 minutes
-        #older ones dont count anymore so the account unlocks by itself
+        #counts the wrong tries from the last 5 minutes only.
+        #older ones stop counting, which is how the account unlocks by itself
         since = time.time() - self.lock_minutes * 60
         cur = self.conn.cursor()
         cur.execute(
@@ -128,11 +130,30 @@ class LoginGuard:
         return cur.fetchone()[0]
 
     def is_locked(self, username):
+        #locked once the user has hit the limit of wrong tries
         return self.count_fails(username) >= self.max_tries
 
+    def seconds_left(self, username):
+        #how long until the account unlocks
+        #returns 0 if the account isnt locked
+        if not self.is_locked(username):
+            return 0
+        #the lock ends when the oldest of the last 5 wrong tries passes the 5 minute mark,
+        #this will find that try
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT tried_at FROM login_attempts WHERE username = ? AND success = 0 "
+            "ORDER BY tried_at DESC LIMIT 1 OFFSET ?",
+            (username.lower(), self.max_tries - 1),
+        )
+        oldest = cur.fetchone()[0]
+        unlock_at = oldest + self.lock_minutes * 60
+        #+ 1 so it never shows 0 while the account is still locked
+        return int(unlock_at - time.time()) + 1
+
     def save_attempt(self, username, success):
-        #lowercase so ANNA and anna count as the same person
-        #otherwise someone could just change the capitals to get more tries
+        #saves every try with the time it happened, so wrong ones can be counted later
+        #lowercase so changing the capitals in a username doesn't give someone extra tries
         cur = self.conn.cursor()
         cur.execute(
             "INSERT INTO login_attempts (username, success, tried_at) VALUES (?, ?, ?)",
@@ -141,10 +162,13 @@ class LoginGuard:
         self.conn.commit()
 
     def login(self, username, password):
+        #the login main.py uses: checks the lock, then the password, then saves the try
         username = username.strip()
-        #check the lock first, if its locked we dont even look at the password
+        #lock is checked first, so while locked the password isnt checked
         if self.is_locked(username):
-            return False, f"Too many wrong tries. Wait {self.lock_minutes} minutes and try again."
+            #turn the seconds into minutes and seconds for the message
+            seconds = self.seconds_left(username)
+            return False, f"Too many wrong tries. Try again in {seconds // 60}:{seconds % 60:02d}."
         ok, message = login_user(self.conn, username, password)
         self.save_attempt(username, ok)
         return ok, message

@@ -4,6 +4,7 @@ main.py - Week 11: the home page. Register and log in here.
 Run it:  streamlit run Main.py
 """
 
+import time
 from pathlib import Path
 
 import streamlit as st
@@ -58,7 +59,19 @@ else:
                 log_in(user[1], user[3])#the username and role stored in the database
                 st.rerun()
             else:
-                st.error(message) #if password is wrong or too many tries
+                seconds = guard.seconds_left(username.strip()) #0 unless the account is now locked
+                if seconds > 0:
+                    #locked: show a live countdown that goes down every second.
+                    #st.empty() makes a box on the page that can be replaced, so the same box shows the new time
+                    countdown = st.empty()
+                    while seconds > 0:
+                        #// gives whole minutes, % gives the seconds left over
+                        countdown.error(f"Too many wrong tries. Try again in {seconds // 60}:{seconds % 60:02d}")
+                        time.sleep(1) #wait one second
+                        seconds -= 1
+                    countdown.success("You can try logging in again now.")
+                else:
+                    st.error(message) #wrong username or password
 
     with register_tab:
         with st.form("register_form"):

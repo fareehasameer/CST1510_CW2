@@ -68,6 +68,7 @@ def test_add_update_delete(tmp_path):
 
 def test_unknown_column_is_blocked(tmp_path):
     #SQL injection: a fake column name with SQL in it must be refused before it reaches the database
+    #blocks sql injection
     conn = make_records(tmp_path)
     try:
         search_records(conn, "score; DROP TABLE records", "x")

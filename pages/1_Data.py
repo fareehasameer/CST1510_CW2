@@ -17,7 +17,7 @@ st.title("Data")
 #a guide that explains the columns. st.expander keeps it away until user clicks it
 with st.expander("What do the columns mean?"):
     st.markdown("""
-**base_score** is how dangerous the vulnerability is, from 0 to 10 (the CVSS score). **severity** is the label for that score:
+**vase_score** is how dangerous the vulnerability is, from 0 to 10 (the CVSS score). **severity** is the label for that score:
 
 | Score | Severity | Meaning |
 |---|---|---|
@@ -27,7 +27,7 @@ with st.expander("What do the columns mean?"):
 | 0.1 to 3.9 | LOW | Small risk |
 | 0.0 | NONE | No real security impact |
 
-**cwe** is the type of mistake in the code that caused the vulnerability. The most common ones:
+**CWE** is the type of mistake in the code that caused the vulnerability. The most common ones:
 
 | CWE | Type of mistake |
 |---|---|

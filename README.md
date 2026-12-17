@@ -1,6 +1,6 @@
 # Vulnerability Monitor
 
-A Streamlit web app for security teams that tracks newly published software vulnerabilities (CVEs) from the US National Vulnerability Database. It highlights the ones attackers are already exploiting, shows which are the most serious and helps decide what to fix first.
+A Streamlit web app that tracks newly published software vulnerabilities (CVEs) from the US National Vulnerability Database. It highlights the ones attackers are already exploiting, shows which are the most serious and helps decide what to fix first.
 
 
 **Live app:** https://cst1510cw2-vulnerability-monitor.streamlit.app
@@ -17,9 +17,9 @@ I chose the NVD because it is the official, free source for vulnerability data, 
 |---|---|
 | **Home** | Register and log in. Every other page needs a login. |
 | **Data** | Search, sort and filter the CVEs by score. A built-in guide explains severity, CWEs and KEV. |
-| **Dashboard** | Red and yellow alerts, headline numbers, charts of severity, attack vector and the most common CWEs and a "Fix these first" table. |
+| **Dashboard** | Alerts, headline numbers, charts of severity, attack vector and the most common CWEs and a "Fix these first" table. |
 | **Manage** | Add, edit and delete CVE records. |
-| **Ask AI** | Ask questions about the data in plain English (Groq or OpenAI). |
+| **Ask AI** | Ask questions about the data in plain English. |
 
 ## Run it
 
@@ -42,7 +42,7 @@ To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/se
 python -m pytest tests
 ```
 
-8 tests, none of which need the internet or an API key. They check register and login, password hashing, the account lock, create/update/delete, SQL injection being blocked, the alert edge case (a score of exactly 9.0), and a failed API call, using a `MagicMock` in place of the real `requests` library.
+8 tests, none of which need the internet or an API key. They check register and login, password hashing, the account lock, create/update/delete, SQL injection being blocked, the alert edge case (a score of exactly 9.0), and a failed API call, using a `MagicMock`.
 
 ## What's in it
 

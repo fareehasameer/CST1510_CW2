@@ -81,7 +81,7 @@ class AlertChecker:
     #then every method can use them without passing them in again
     def __init__(self, df, alert_at=9.0):
         #df is the whole table of CVEs, alert_at is the CVSS score that counts as critical.
-        #9.0 is the default because CVSS calls 9.0 to 10.0 "CRITICAL"
+        #9.0 is the default because CVSS calls 9.0 to 10.0 as critical
         self.df = df
         self.alert_at = alert_at
 
@@ -92,5 +92,6 @@ class AlertChecker:
 
     def critical_vulns(self):
         #rows with a score at or above the alert level.
-        #>= (not >) so a score exactly equal to alert_at still counts, the tests check this edge case
+        #>= (not >) so a score exactly equal to alert_at still counts.
+        #the tests check this edge case
         return self.df[self.df["base_score"] >= self.alert_at]

@@ -8,17 +8,16 @@ Only the settings below change.
 from openai import OpenAI, OpenAIError
 
 # ---- Settings ------------------------------------------------------------------
-AI_PROVIDER = "groq"            #"groq" or "openai"
+AI_PROVIDER = "groq"
 AI_SETTINGS = {
     "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-20b"},
     "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
 }
-#Model names change over time. If you get a "model not found" error, look at the
-#provider's current model list and paste a current name into "model" above.
 
+#instructions sent to the AI before every question
 SYSTEM_PROMPT = (
-    "You are a careful data assistant inside a small app. You are given a summary "
-    "of the app's dataset. Answer using only that summary. If the summary does not "
+    "You are a careful assistant inside a vulnerability monitoring app. You are given a summary "
+    "of recent CVEs from the NVD. Answer using only that summary. If the summary does not "
     "contain the answer, say so instead of guessing. Keep answers short."
 )
 
@@ -50,6 +49,7 @@ def make_client(api_key):
     """Create the AI client for the provider chosen above."""
     settings = AI_SETTINGS[AI_PROVIDER]
     return OpenAI(api_key=api_key, base_url=settings["base_url"])
+#creates connection to Groq using API key and Groq's web address
 
 
 def ask_ai(question, df, api_key=None, history=None, client=None):
@@ -58,7 +58,7 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
     history: the earlier chat, a list of {"role": ..., "content": ...} dictionaries.
     client:  can be passed in for testing, so no real network call is made.
     """
-    if client is None:
+    if client is None: #passing a fake client
         if not api_key:
             return "No API key found. See the Ask AI page for how to add one."
         client = make_client(api_key)
@@ -74,7 +74,7 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
         response = client.chat.completions.create(
             model=AI_SETTINGS[AI_PROVIDER]["model"],
             messages=messages,
-            temperature=0.2,
+            temperature=0.2, #controls how creative or random AI's answers are
         )
     except OpenAIError as error:
         return f"The AI service returned an error: {error}"

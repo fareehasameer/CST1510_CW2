@@ -42,7 +42,7 @@ To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/se
 python -m pytest tests
 ```
 
-8 tests, none of which need the internet or an API key. They check register and login, password hashing, the account lock, create/update/delete, SQL injection being blocked, the alert edge case (a score of exactly 9.0), and a failed API call, using a `MagicMock`.
+8 tests, none of which need the internet or an API key. They check register and login, password hashing, the account lock, create/update/delete, SQL injection being blocked, the alert edge case (a score of exactly 9.0) and a failed API call, using a `MagicMock`.
 
 ## What's in it
 
@@ -54,7 +54,7 @@ python -m pytest tests
 | `app_model/db.py` | connects to the database |
 | `app_model/schema.py` | creates the users and login attempts tables |
 | `app_model/users.py` | password hashing, register, login and `LoginGuard` |
-| `app_model/records.py` | search, add, edit and delete CVEs, and `AlertChecker` |
+| `app_model/records.py` | search, add, edit and delete CVEs and `AlertChecker` |
 | `app_model/session.py` | remembers who is logged in |
 | `app_model/ai.py` | asks the AI about the data |
 | `tests/` | automatic tests |

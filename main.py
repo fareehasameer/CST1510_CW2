@@ -18,7 +18,7 @@ from app_model.users import LoginGuard, get_user, register_user
 #the cleaned vulnerability data made by fetch_data.py
 RAW_CSV = Path(__file__).parent / "DATA" / "raw.csv"
 
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+st.set_page_config(page_title="CST1510 Vulnerability Monitor", layout="wide")
 init_session()
 
 conn=connect_database()
@@ -32,7 +32,7 @@ try:
 except Exception:
     load_csv(conn, RAW_CSV)
 
-st.title("CST1510 Data App")
+st.title("CST1510 Vulnerability Monitor")
 
 #script reruns on every click, so this checks session_state each time
 if st.session_state["logged_in"]:

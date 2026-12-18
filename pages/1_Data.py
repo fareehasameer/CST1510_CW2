@@ -17,7 +17,7 @@ st.title("Data")
 #a guide that explains the columns. st.expander keeps it away until user clicks it
 with st.expander("What do the columns mean?"):
     st.markdown("""
-**vase_score** is how dangerous the vulnerability is, from 0 to 10 (the CVSS score). **severity** is the label for that score:
+**base_score** is how dangerous the vulnerability is, from 0 to 10 (the CVSS score). **severity** is the label for that score:
 
 | Score | Severity | Meaning |
 |---|---|---|
